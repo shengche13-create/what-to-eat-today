@@ -1,0 +1,6 @@
+What Should I Eat Today? Bilingual v0.2
+- Enlarged center GO button to better fill the inner wheel circle.
+- Strengthened solid black outer ring to cover stray light/white edge artifacts.
+- Meal confirmation reward changed to max 3 times per local calendar day.
+- Spin itself no longer grants XP/coins after pet hatches; reward comes from confirming a meal pick.
+- Reward messages now correctly show remaining claims and follow the active language.

@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What Should I Eat Today?</title>
+<meta name="theme-color" content="#08111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Do Today">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{--glass:rgba(8,15,24,.76);--line:rgba(255,255,255,.18);--text:#fff;--muted:#d9e3ec}
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);background:#10202a url("assets/background.jpg") center/cover fixed;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(3,10,16,.30),rgba(3,10,16,.58));z-index:-1}
+.app{max-width:760px;margin:auto;padding:calc(34px + env(safe-area-inset-top)) 14px 42px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.lang-btn{border:1px solid #ffffff55;background:#101b28;color:#fff;border-radius:999px;padding:9px 11px;font-weight:900;cursor:pointer}.lang-btn.active{background:#fff;color:#101820}.brand h1{margin:0;font-size:30px;text-shadow:0 2px 8px #000}.brand p{margin:3px 0 0;color:#eef6ff}
+.tools{border:2px solid #54c9ff;background:linear-gradient(180deg,#078ed1 0%,#043f9e 58%,#10177d 100%);color:#fff;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px #0006,inset 0 1px 0 #ffffff55;white-space:nowrap}
+.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:22px;padding:14px;margin-top:14px;box-shadow:0 12px 34px #0006}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.label{font-size:13px;color:#d6e4ef;margin:0 0 6px}
+select,button{font:inherit}.select{width:100%;background:#111b25;color:#fff;border:1px solid #ffffff2e;border-radius:14px;padding:12px}
+.wheelWrap{position:relative;width:min(92vw,620px);aspect-ratio:1/1;height:auto;margin:16px auto 8px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.wheelWrap:before{content:"";position:absolute;inset:.45%;background:#0b0d10;border-radius:50%;box-shadow:0 0 18px #0008}
+.wheelWrap:after{content:"";position:absolute;inset:0;border:clamp(7px,1.7vw,11px) solid #0b0d10;border-radius:50%;pointer-events:none;z-index:3;box-sizing:border-box}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:8;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #ff3355;filter:drop-shadow(0 3px 3px #000)}
+.wheel{position:absolute;inset:0;border-radius:50%;background:url("assets/wheel_fixed.png") center/100% 100% no-repeat;transition:transform 4.7s cubic-bezier(.12,.72,.12,1)}
+.labels{position:absolute;inset:0;pointer-events:none;transition:transform 4.7s cubic-bezier(.12,.72,.12,1)}
+.slot{position:absolute;left:50%;top:50%;width:28%;text-align:center;font-weight:900;font-size:clamp(12px,3.1vw,18px);text-shadow:0 2px 4px #000,0 0 4px #000;transform-origin:center;line-height:1.1}
+.center{position:absolute;z-index:5;width:44%;aspect-ratio:1;border-radius:50%;border:clamp(4px,1vw,7px) solid #8a5100;background:radial-gradient(circle at 36% 26%,#fff59b 0%,#ffd52e 13%,#f5a400 34%,#9a5100 68%,#3d2100 100%);color:#fff8a8;display:grid;place-content:center;text-align:center;box-shadow:0 8px 25px #000b,0 0 18px #ffd83d88,inset 0 0 0 4px #ffd847,inset 0 0 30px #2b1400;cursor:pointer;text-shadow:0 3px 0 #5a2d00,0 0 12px #fff2a0}
+.center strong{font-size:clamp(36px,9vw,62px);letter-spacing:1px;line-height:.92}.center small{font-weight:950;color:#fff2a0;margin-top:6px;font-size:clamp(9px,2.4vw,13px);letter-spacing:.09em}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:14px;padding:12px 10px;font-weight:900;color:#fff;background:#087db5}.btn.alt{background:#151e28;border:1px solid #ffffff2e}.btn:active{transform:scale(.98)}
+.candidates{display:none;margin-top:10px}.candidates.show{display:block}.slotRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff14}.slotRow button{border:1px solid #ffffff2a;background:#1d2a36;color:#fff;border-radius:10px;padding:7px 10px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:30;padding:18px;align-items:center;justify-content:center}.modal.show{display:flex}.card{width:min(620px,100%);max-height:86vh;overflow:auto;background:#111923;border:1px solid #ffffff30;border-radius:24px;padding:22px;box-shadow:0 25px 70px #000}.close{float:right;border:0;background:transparent;color:#fff;font-size:30px}.resultName{font-size:34px;font-weight:950;color:#ff4965;margin:4px 0 14px}.feature{font-size:18px;line-height:1.55}.note{margin-top:12px;color:#ff6d78;font-weight:850}.share{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:18px}.share button{padding:12px 5px;border:0;border-radius:13px;font-weight:900}.facebook{background:#1877f2;color:white}.threads{background:#050505;color:white}.xshare{background:#171717;color:white}.lineShare{background:#06c755;color:white}.done{background:linear-gradient(180deg,#ffcb3d,#e88700);color:#251500}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:#080b10;color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:12px 18px;opacity:0;pointer-events:none;transition:.22s;z-index:50;font-weight:800;box-shadow:0 8px 30px #0009;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:#e7edf2;font-size:13px;margin-top:18px;text-shadow:0 1px 3px #000}.foot .by{display:block;margin-top:9px;opacity:.72}
+@media(max-width:520px){.app{padding:calc(42px + env(safe-area-inset-top)) 10px 32px}.top{align-items:flex-start}.top-actions{max-width:46%;gap:6px}.tools{padding:9px 11px}.lang-btn{padding:8px 9px}.help-btn{margin-right:0}.brand h1{font-size:25px}.row{grid-template-columns:1fr 1fr}.panel{padding:11px}.wheelWrap{width:min(calc(100vw - 20px),620px);height:auto;margin-left:auto;transform:none}.share{grid-template-columns:repeat(3,1fr)}}
+
+        /* ===== Smith Buddy / PWA ===== */
+        .more-tools-btn {
+            background: linear-gradient(180deg, #0b8cff 0%, #0754c7 100%);
+            border-color: rgba(134, 204, 255, .72);
+            box-shadow: 0 5px 16px rgba(0, 119, 255, .32), inset 0 1px 0 rgba(255,255,255,.22);
+        }
+        .more-tools-btn:active { transform: translateY(1px); }
+        .header-actions { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+        .help-btn {
+            width:30px;height:30px;border-radius:50%;
+            border:1px solid rgba(148,198,255,.35);
+            background:rgba(13,31,54,.92);color:#d9efff;
+            font-weight:900;font-size:1rem;line-height:1;
+            display:grid;place-items:center;cursor:pointer;
+            box-shadow:0 5px 14px rgba(0,0,0,.34);
+            margin-right:7px;
+        }
+        .help-btn:active { transform:translateY(1px); }
+
+        .pet-fab {
+            position: fixed;
+            right: 14px;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            z-index: 88;
+            width: 72px;
+            height: 72px;
+            border: 1px solid rgba(125, 211, 252, .42);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(15, 29, 51, .98), rgba(5, 12, 25, .98));
+            box-shadow: 0 14px 34px rgba(0,0,0,.46), 0 0 24px rgba(14,165,233,.15);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            padding: 5px;
+            overflow: visible;
+        }
+        .pet-fab svg { width: 60px; height: 60px; display:block; filter: drop-shadow(0 7px 8px rgba(0,0,0,.32)); }
+        .pet-fab-badge {
+            position:absolute;
+            top:-6px; right:-6px;
+            min-width: 27px;
+            height: 27px;
+            padding: 0 6px;
+            display:grid; place-items:center;
+            border-radius:999px;
+            background: linear-gradient(180deg,#ffcf4d,#ff9700);
+            color:#251300;
+            border:2px solid #0b0f17;
+            font-weight:900;
+            font-size:.72rem;
+        }
+        .pet-fab.attention { animation: petNudge 1.5s ease-in-out infinite; }
+        @keyframes petNudge { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+        .pet-modal {
+            display:none; position:fixed; inset:0; z-index:180;
+            background:rgba(0,0,0,.78); backdrop-filter:blur(10px);
+            align-items:center; justify-content:center; padding:16px;
+        }
+        .pet-card {
+            width:min(94vw,430px);
+            max-height:min(90vh,760px);
+            overflow:auto;
+            background:
+              radial-gradient(circle at 50% 0%, rgba(0,143,255,.16), transparent 34%),
+              linear-gradient(180deg,#121a28 0%,#0b111c 100%);
+            border:1px solid rgba(148,198,255,.23);
+            border-radius:24px;
+            box-shadow:0 22px 60px rgba(0,0,0,.55);
+            color:#fff; position:relative; padding:18px;
+        }
+        .pet-close {
+            position:absolute; top:12px; right:14px;
+            width:34px;height:34px;border:0;border-radius:50%;
+            background:rgba(255,255,255,.08); color:#cbd5e1; font-size:1.25rem; cursor:pointer;
+        }
+        .pet-headline { text-align:left; padding-right:36px; }
+        .pet-eyebrow { color:#68c5ff;font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase; }
+        .pet-name-row { display:flex; align-items:center; gap:8px; margin-top:3px; }
+        .pet-name-row h2 { font-size:1.35rem; margin:0; }
+        .pet-stage-pill { font-size:.72rem;font-weight:800;color:#bfe3ff;background:rgba(15,126,213,.18);border:1px solid rgba(89,182,255,.25);padding:4px 8px;border-radius:999px; }
+
+        .pet-scene {
+            margin:14px 0 10px;
+            min-height:210px;
+            border-radius:20px;
+            position:relative; overflow:hidden;
+            display:grid; place-items:center;
+            background:
+              radial-gradient(circle at 50% 26%, rgba(255,255,255,.14), transparent 26%),
+              linear-gradient(180deg,#18304f 0%,#0d1b2c 62%,#0a1420 100%);
+            border:1px solid rgba(255,255,255,.08);
+        }
+        .pet-scene.habitat-sunset { background:linear-gradient(180deg,#6b315a,#d36a55 58%,#39283d); }
+        .pet-scene.habitat-forest { background:linear-gradient(180deg,#173d39,#1f5a46 55%,#0b211d); }
+        .pet-scene.habitat-night { background:radial-gradient(circle at 78% 20%,#d8ecff 0 5%,transparent 6%),linear-gradient(180deg,#111b3f,#172150 55%,#080d23); }
+        .pet-scene.habitat-cafe { background:linear-gradient(180deg,#5f4536,#9b6b4b 60%,#382820); }
+        .pet-scene::after{
+            content:""; position:absolute;left:10%;right:10%;bottom:18px;height:28px;border-radius:50%;
+            background:rgba(0,0,0,.24);filter:blur(7px);
+        }
+        .pet-art { width:190px;height:190px;position:relative;z-index:1;animation:petFloat 3.2s ease-in-out infinite; }
+        .pet-art svg { width:100%;height:100%;display:block;filter:drop-shadow(0 16px 14px rgba(0,0,0,.32)) drop-shadow(0 0 18px rgba(101,196,255,.10)); }
+        @keyframes petFloat { 0%,100%{transform:translateY(2px)} 50%{transform:translateY(-7px)} }
+
+        .pet-bars { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px; }
+        .pet-stat { background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 10px; }
+        .pet-stat-top { display:flex;justify-content:space-between;gap:8px;font-size:.76rem;color:#cbd5e1;margin-bottom:6px; }
+        .pet-bar { height:7px;background:#050a11;border-radius:999px;overflow:hidden; }
+        .pet-bar > i { display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2dd4bf,#60a5fa); }
+        .pet-bar.hunger > i { background:linear-gradient(90deg,#f59e0b,#fde047); }
+        .pet-xp-line { margin-top:9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 10px; }
+        .pet-wallet { display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;font-weight:800; }
+        .pet-wallet small { color:#94a3b8;font-weight:600; }
+
+        .pet-actions { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px; }
+        .pet-action {
+            border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 6px;
+            background:rgba(255,255,255,.06);color:#fff;font-weight:800;cursor:pointer;
+        }
+        .pet-action.primary { background:linear-gradient(180deg,#1489e9,#0755bb);border-color:rgba(119,201,255,.5); }
+        .pet-action:disabled { opacity:.45;cursor:default; }
+
+        .pet-tabs { display:flex;gap:6px;margin:14px 0 10px;padding:4px;background:rgba(0,0,0,.25);border-radius:12px; }
+        .pet-tab { flex:1;border:0;border-radius:9px;padding:8px 4px;background:transparent;color:#94a3b8;font-weight:800;cursor:pointer; }
+        .pet-tab.active { background:#17263a;color:#fff;box-shadow:inset 0 0 0 1px rgba(104,197,255,.18); }
+        .pet-pane { display:none; }
+        .pet-pane.active { display:block; }
+
+        .pet-input-row { display:flex;gap:8px;margin-top:10px; }
+        .pet-input-row input { flex:1;min-width:0;border-radius:10px;border:1px solid rgba(255,255,255,.13);background:#080e17;color:#fff;padding:10px 11px;outline:none; }
+        .pet-input-row button { border:0;border-radius:10px;background:#1d76c8;color:#fff;font-weight:800;padding:0 14px;cursor:pointer; }
+
+        .shop-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+        .shop-item { border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.04);padding:10px;text-align:left; }
+        .shop-item b { display:block;font-size:.86rem;margin-bottom:4px; }
+        .shop-item small { color:#94a3b8; }
+        .shop-item button { width:100%;margin-top:8px;border:0;border-radius:8px;padding:8px;background:#174e7d;color:#fff;font-weight:800;cursor:pointer; }
+        .shop-item button.owned { background:#173b2f;color:#9ff5c7; }
+        .shop-item button:disabled { opacity:.45;cursor:default; }
+
+        .pet-install-card { border:1px solid rgba(80,180,255,.17);border-radius:14px;background:rgba(11,116,190,.08);padding:12px;margin-top:10px; }
+        .pet-install-card b { display:block;margin-bottom:5px; }
+        .pet-install-card p { color:#b5c5d6;font-size:.8rem;line-height:1.55;margin:0 0 10px; }
+        .pet-install-btn { width:100%;border:1px solid rgba(122,204,255,.35);border-radius:10px;padding:10px;background:linear-gradient(180deg,#0f8ff0,#0862bf);color:#fff;font-weight:900;cursor:pointer; }
+
+        .pet-toast {
+            position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);
+            z-index:260;opacity:0;pointer-events:none;transition:.18s ease;
+            max-width:min(90vw,380px);padding:10px 14px;border-radius:999px;
+            background:rgba(8,14,24,.96);border:1px solid rgba(126,200,255,.2);color:#fff;
+            font-size:.84rem;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.38);
+        }
+        .pet-toast.show { opacity:1;transform:translate(-50%,0); }
+
+        .pet-welcome { display:none;position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:18px; }
+        .pet-welcome-card { width:min(92vw,390px);border-radius:24px;padding:22px;text-align:center;background:linear-gradient(180deg,#17283d,#09121f);border:1px solid rgba(130,211,255,.28);box-shadow:0 24px 70px rgba(0,0,0,.58); }
+        .pet-welcome-egg { width:150px;height:150px;margin:0 auto 8px;animation:eggWobble 2s ease-in-out infinite; }
+        @keyframes eggWobble { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-3deg)} 60%{transform:rotate(3deg)} }
+        .pet-welcome-card h2 { font-size:1.35rem;margin:6px 0; }
+        .pet-welcome-card p { color:#b7c5d8;font-size:.88rem;line-height:1.6;margin:8px 0 14px; }
+        .pet-welcome-card button { width:100%;border:0;border-radius:12px;padding:12px;background:linear-gradient(180deg,#0f94ff,#075abe);color:#fff;font-weight:900;font-size:1rem;cursor:pointer; }
+
+        .pet-hatch-banner {
+            display:none; position:fixed; left:50%; top:max(74px, env(safe-area-inset-top));
+            transform:translateX(-50%); z-index:170; width:min(90vw,360px);
+            background:linear-gradient(180deg,#163453,#0d1b2d);border:1px solid rgba(130,207,255,.3);
+            border-radius:16px;padding:12px 14px;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.42);
+            cursor:pointer;text-align:center;font-weight:900;
+        }
+        .pet-hatch-banner small { display:block;color:#a9c9e1;font-weight:600;margin-top:3px; }
+
+        .pet-speech {
+            display:none;position:fixed;right:92px;bottom:max(26px, calc(env(safe-area-inset-bottom) + 10px));
+            z-index:89;width:min(72vw,300px);padding:11px 13px;border-radius:16px 16px 5px 16px;
+            background:rgba(9,18,31,.97);border:1px solid rgba(122,204,255,.28);color:#fff;
+            box-shadow:0 12px 30px rgba(0,0,0,.42);font-size:.82rem;font-weight:700;line-height:1.5;
+        }
+        .pet-speech.show { display:block; animation:speechIn .22s ease-out; }
+        @keyframes speechIn { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:none} }
+
+        .help-modal,.hatch-invite {
+            display:none;position:fixed;inset:0;z-index:230;background:rgba(0,0,0,.8);
+            backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:18px;
+        }
+        .help-card,.hatch-card {
+            width:min(92vw,390px);border-radius:22px;padding:20px;position:relative;
+            background:linear-gradient(180deg,#17283d,#09121f);border:1px solid rgba(130,211,255,.28);
+            box-shadow:0 24px 70px rgba(0,0,0,.58);color:#fff;
+        }
+        .help-card h2,.hatch-card h2 { margin:0 36px 12px 0;font-size:1.2rem; }
+        .help-section { padding:12px 0;border-top:1px solid rgba(255,255,255,.08); }
+        .help-section:first-of-type { border-top:0; }
+        .help-section b { display:block;margin-bottom:5px; }
+        .help-section p { margin:0;color:#b7c5d8;font-size:.84rem;line-height:1.6; }
+        .hatch-visual { width:170px;height:170px;margin:0 auto 6px;animation:hatchPop .55s cubic-bezier(.2,.9,.2,1.15); }
+        @keyframes hatchPop { 0%{transform:scale(.72) rotate(-5deg);opacity:.2} 70%{transform:scale(1.06) rotate(2deg);opacity:1} 100%{transform:scale(1)} }
+        .hatch-card { text-align:center; }
+        .hatch-card p { color:#c2d2e3;font-size:.9rem;line-height:1.65;margin:8px 0 15px; }
+        .hatch-actions { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+        .hatch-actions button { border-radius:11px;padding:11px 8px;font-weight:900;cursor:pointer; }
+        .hatch-primary { border:0;background:linear-gradient(180deg,#0f94ff,#075abe);color:#fff; }
+        .hatch-secondary { border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#d9e5f1; }
+
+        @media (max-width:420px) {
+            .author-btn { padding:6px 12px;font-size:.78rem; }
+            .pet-fab { width:66px;height:66px;border-radius:21px;right:10px; }
+            .pet-fab svg { width:55px;height:55px; }
+            .pet-bars { grid-template-columns:1fr; }
+        }
+
+
+</style></head>
+<body><main class="app">
+<div class="top"><div class="brand"><h1 id="mainTitle">What Should I Eat Today?</h1><p id="mainSub">Can't decide? Spin it and call it a meal.</p></div><div class="top-actions"><button class="lang-btn" id="langZh">中</button><button class="lang-btn active" id="langEn">EN</button><button class="tools" id="toolsBtn">🔥 More Tools</button><button class="help-btn" type="button" aria-label="Help" title="Help" onclick="SmithPet.openHelp()">?</button></div></div>
+<div class="panel" style="text-align:center;padding:11px 14px"><div id="hero1" style="font-weight:900;font-size:16px">🍽️ One spin. One meal. Decision made.</div><div id="hero2" style="color:#c9d8e5;font-size:13px;margin-top:4px">Pick it, share it, earn coins for your little buddy.</div></div>
+<div class="wheelWrap"><div class="pointer"></div><div class="wheel" id="wheel"></div><div class="labels" id="labels"></div><button class="center" id="go" aria-label="Spin"><strong>GO</strong><small id="spinIt">SPIN IT</small></button></div>
+<div class="panel">
+ <div class="actions"><button class="btn" id="spinAgain">🎲 Pick Again</button><button class="btn alt" id="petOpen">🐾 My Buddy</button></div>
+</div>
+<div class="foot"><span id="footText">For fun & inspiration only. Choose based on your own dietary needs and circumstances.</span><br><span class="by">Designed by Smith Studio</span></div>
+<div class="modal" id="modal"><div class="card"><button class="close" id="close">×</button><div id="missionLabel" style="color:#aebdca;font-weight:900;letter-spacing:.08em">TODAY'S PICK</div><div class="resultName" id="rName"></div><div class="feature" id="rFeature"></div><div class="note" id="rNote"></div><button class="btn done" id="doneBtn" style="width:100%;margin-top:16px">✅ That’s My Pick · Earn Reward</button><div class="share">
+<button class="facebook" id="facebookBtn">Facebook</button>
+<button class="threads" id="threadsBtn">Threads</button>
+<button class="xshare" id="xBtn">X</button>
+<button class="lineShare" id="lineBtn">LINE</button>
+</div></div></div>
+    <!-- Smith Buddy -->
+    <button id="pet-fab" class="pet-fab" type="button" aria-label="Open My Buddy" onclick="SmithPet.open()">
+        <span id="pet-fab-art"></span>
+        <span id="pet-fab-badge" class="pet-fab-badge">🥚</span>
+    </button>
+
+    <div id="pet-hatch-banner" class="pet-hatch-banner" onclick="SmithPet.open()">
+        ✨ Your buddy hatched!
+        <small>Tap to meet them</small>
+    </div>
+
+    <div id="pet-welcome" class="pet-welcome">
+        <div class="pet-welcome-card">
+            <div id="pet-welcome-egg" class="pet-welcome-egg"></div>
+            <h2>You found a mystery egg</h2>
+            <p>It lives right inside this little tool. Spin a few times and see who hatches!<br>No login, no account — your data stays on this device.</p>
+            <button type="button" onclick="SmithPet.claimEgg()">Keep the Mystery Egg</button>
+        </div>
+    </div>
+
+    <div id="pet-modal" class="pet-modal" role="dialog" aria-modal="true" aria-label="My Buddy">
+        <div class="pet-card">
+            <button class="pet-close" type="button" onclick="SmithPet.close()">×</button>
+            <div class="pet-headline">
+                <div class="pet-eyebrow">MY BUDDY</div>
+                <div class="pet-name-row">
+                    <h2 id="pet-name">Mystery Egg</h2>
+                    <span id="pet-stage" class="pet-stage-pill">Waiting to Hatch</span>
+                </div>
+            </div>
+
+            <div id="pet-scene" class="pet-scene">
+                <div id="pet-art" class="pet-art"></div>
+            </div>
+
+            <div class="pet-bars">
+                <div class="pet-stat">
+                    <div class="pet-stat-top"><span>😊 Mood</span><b id="pet-mood-value">100</b></div>
+                    <div class="pet-bar"><i id="pet-mood-bar" style="width:100%"></i></div>
+                </div>
+                <div class="pet-stat">
+                    <div class="pet-stat-top"><span>🍱 Fullness</span><b id="pet-hunger-value">100</b></div>
+                    <div class="pet-bar hunger"><i id="pet-hunger-bar" style="width:100%"></i></div>
+                </div>
+            </div>
+            <div class="pet-xp-line">
+                <div class="pet-stat-top"><span>✨ Growth XP</span><b id="pet-xp-label">0 / 80</b></div>
+                <div class="pet-bar"><i id="pet-xp-bar" style="width:0%"></i></div>
+            </div>
+            <div class="pet-wallet">
+                <span>🪙 <span id="pet-coins">0</span> Coins</span>
+                <small id="pet-streak">1 day streak</small>
+            </div>
+
+            <div class="pet-actions">
+                <button id="pet-feed-btn" class="pet-action primary" type="button" onclick="SmithPet.feed()">🍱 Feed -8</button>
+                <button id="pet-pat-btn" class="pet-action" type="button" onclick="SmithPet.pat()">🤍 Pet</button>
+                <button class="pet-action" type="button" onclick="SmithPet.dailyCare()">🎁 Daily Care</button>
+            </div>
+
+            <div class="pet-tabs">
+                <button class="pet-tab active" data-pet-tab="home" type="button" onclick="SmithPet.tab('home')">Home</button>
+                <button class="pet-tab" data-pet-tab="shop" type="button" onclick="SmithPet.tab('shop')">Shop</button>
+                <button class="pet-tab" data-pet-tab="install" type="button" onclick="SmithPet.tab('install')">Home Screen</button>
+            </div>
+
+            <div id="pet-pane-home" class="pet-pane active">
+                <div id="pet-home-copy" style="color:#b7c5d8;font-size:.84rem;line-height:1.6;"></div>
+                <div class="pet-input-row">
+                    <input id="pet-name-input" maxlength="10" placeholder="Name your buddy">
+                    <button type="button" onclick="SmithPet.rename()">Rename</button>
+                </div>
+            </div>
+
+            <div id="pet-pane-shop" class="pet-pane">
+                <div id="pet-shop-grid" class="shop-grid"></div>
+            </div>
+
+            <div id="pet-pane-install" class="pet-pane">
+                <div class="pet-install-card">
+                    <b>Take your buddy to your Home Screen</b>
+                    <p id="pet-install-copy">Add this page to your Home Screen so your buddy can hang out with you every day 💗</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pet-speech" class="pet-speech" role="status" aria-live="polite"></div>
+
+    <div id="help-modal" class="help-modal" role="dialog" aria-modal="true" aria-label="Help">
+        <div class="help-card">
+            <button class="pet-close" type="button" onclick="SmithPet.closeHelp()">×</button>
+            <h2>❓ How It Works</h2>
+            <div class="help-section">
+                <b>📱 Add to Home Screen</b>
+                <p>Add this page to your phone Home Screen to open it like an app. If you cannot find “Add to Home Screen,” check your browser Share or menu options.</p>
+            </div>
+            <div class="help-section">
+                <b>🐣 How does my buddy grow?</b>
+                <p>Spin the wheel, confirm a food pick, use Daily Care, and pet your buddy to earn XP. Coins unlock outfits and habitats in the Shop.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="hatch-invite" class="hatch-invite" role="dialog" aria-modal="true" aria-label="Buddy hatched">
+        <div class="hatch-card">
+            <div id="hatch-visual" class="hatch-visual"></div>
+            <h2 id="hatch-title" style="margin:2px 0 6px;">Your buddy hatched!</h2>
+            <p>Add this page to your Home Screen so your buddy can hang out with you every day 💗</p>
+            <div class="hatch-actions">
+                <button class="hatch-primary" type="button" onclick="SmithPet.hatchInstall()">💗 Let’s Go</button>
+                <button class="hatch-secondary" type="button" onclick="SmithPet.dismissHatch()">Later</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pet-toast" class="pet-toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast">✓ Copied! Opening share…</div>
+<script>
+const CATEGORY_DATA = [{"id": "taiwan", "zh": "🍚 台味日常", "en": "🍽️ Everyday Favorites"}, {"id": "noodles", "zh": "🍜 麵飯暖食", "en": "🍜 Noodles & Rice"}, {"id": "world", "zh": "🌏 異國料理", "en": "🌎 Global Flavors"}, {"id": "hearty", "zh": "🍖 大口滿足", "en": "🍔 Comfort Food"}, {"id": "light", "zh": "🥗 清爽輕食", "en": "🥗 Light & Fresh"}, {"id": "brunch", "zh": "🍳 早餐早午餐", "en": "🍳 Breakfast & Brunch"}, {"id": "surprise", "zh": "🎲 換個口味", "en": "🎲 Something Different"}];
+const FOOD_ZH = {"taiwan": [{"name": "滷肉飯", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "雞肉飯", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "排骨便當", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "雞腿便當", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "控肉飯", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "肉燥乾麵", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "陽春麵", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "米粉湯", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "切仔麵", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "肉羹飯", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "肉羹麵", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "蚵仔煎", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "蘿蔔糕", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鍋貼", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "水餃", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "小籠包", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "生煎包", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "蔥油餅", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鹹粥", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "虱目魚粥", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "碗粿", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "米糕", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "油飯", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "肉圓", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "大腸麵線", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "蚵仔麵線", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "鹽酥雞", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "雞排", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "滷味", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "熱炒", "desc": "今天就吃這個，熟悉、好找，也不用想太久。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}], "noodles": [{"name": "紅燒牛肉麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "清燉牛肉麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "鍋燒意麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "麻醬麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "榨菜肉絲麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "餛飩麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "炸醬麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "炒麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "炒米粉", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "炒烏龍麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "日式拉麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "豚骨拉麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "味噌拉麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "烏龍湯麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "蕎麥麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "韓式拌麵", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "越南河粉", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "泰式炒河粉", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "新加坡叻沙", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "海南雞飯", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "咖哩飯", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "蛋炒飯", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "蝦仁炒飯", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "燴飯", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "石鍋拌飯", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "親子丼", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "牛丼", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "豬排丼", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "海鮮粥", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "皮蛋瘦肉粥", "desc": "想吃點有飽足感的，這個很可以。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}], "world": [{"name": "番茄義大利麵", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "奶油義大利麵", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "青醬義大利麵", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "焗烤千層麵", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "義式燉飯", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "瑪格麗特披薩", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "夏威夷披薩", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "墨西哥塔可", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "墨西哥捲餅", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "美式漢堡", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "費城起司牛肉堡", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "韓式炸雞", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "韓式豆腐鍋", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "韓式部隊鍋", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "日式壽司", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖綠茶", "玄米茶", "氣泡水", "冷泡茶"]}, {"name": "日式咖哩", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "日式豬排", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "泰式打拋豬", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "泰式綠咖哩", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "泰式椒麻雞", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "越南法國麵包", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "印度奶油雞", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "印度咖哩配烤餅", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "新加坡海南雞", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "馬來西亞椰漿飯", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "港式燒臘", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "港式飲茶", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "西班牙海鮮飯", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "希臘烤肉皮塔", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "地中海烤雞", "desc": "今天換個口味，讓這一餐有點不一樣。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}], "hearty": [{"name": "麻辣火鍋", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "涮涮鍋", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "石頭火鍋", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "酸菜白肉鍋", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "壽喜燒", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "韓式烤肉", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "日式燒肉", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "台式熱炒", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "薑母鴨", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "羊肉爐", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "烤雞", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "烤豬肋排", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "炸雞桶", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "脆皮雞排", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "雙層牛肉漢堡", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "起司漢堡", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "披薩拼盤", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "焗烤飯", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "焗烤麵", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "牛排", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "豬排套餐", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "炸豬排", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "唐揚雞定食", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "烤鯖魚定食", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鹽烤鮭魚", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "烤蝦", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "海鮮拼盤", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鐵板牛肉", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鐵板雞腿", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "串燒", "desc": "今天想吃得滿足一點，就選它。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}], "light": [{"name": "雞肉沙拉", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鮪魚沙拉", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "凱薩沙拉", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "豆腐沙拉", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "Poke 夏威夷生魚飯", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖綠茶", "玄米茶", "氣泡水", "冷泡茶"]}, {"name": "雞肉藜麥碗", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鮭魚飯碗", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "蔬菜湯", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "番茄蔬菜湯", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "雞湯", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "清湯水餃", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "越式生春捲", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "雞肉捲餅", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "蔬菜捲餅", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鮪魚三明治", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "雞肉三明治", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "火腿起司三明治", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "貝果夾蛋", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "全麥吐司夾雞肉", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "飯糰", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "日式御飯糰", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "冷蕎麥麵", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖綠茶", "玄米茶", "氣泡水", "冷泡茶"]}, {"name": "冷烏龍麵", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "蒸蛋套餐", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "蒸餃", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "烤地瓜配蛋", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "玉米蛋沙拉", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "蔬菜蛋餅", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "豆腐蔬菜鍋", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "清蒸魚套餐", "desc": "想吃得舒服一點，這個剛剛好。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}], "brunch": [{"name": "蛋餅", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "起司蛋餅", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "蘿蔔糕加蛋", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鐵板麵加蛋", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "火腿蛋吐司", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "鮪魚蛋吐司", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "培根蛋吐司", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "花生厚片", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "奶酥厚片", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "法式吐司", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "可頌早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "貝果早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "美式炒蛋早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "歐姆蛋", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "班尼迪克蛋", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鬆餅早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "雞肉早午餐盤", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "鮭魚早午餐盤", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "酪梨吐司", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "早餐漢堡", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "早餐捲餅", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "飯糰早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "粥品早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "燒餅夾蛋", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "小籠包早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "鍋貼早餐", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "蔬菜蛋三明治", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "起司火腿可頌", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "馬鈴薯蛋沙拉吐司", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖豆漿", "紅茶", "鮮奶茶", "美式咖啡"]}, {"name": "日式朝食", "desc": "不管早上還是晚起，今天就來這一份。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}], "surprise": [{"name": "章魚燒", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "大阪燒", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "日式飯糰茶泡飯", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "咖哩烏龍麵", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "韓式紫菜飯捲", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "韓式辣炒年糕", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "越南烤肉米線", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "泰式船麵", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "馬來西亞咖哩麵", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "新加坡肉骨茶", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "港式煲仔飯", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "港式雲吞麵", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["烏龍茶", "無糖茶", "冬瓜檸檬", "氣泡水"]}, {"name": "印度烤雞", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "印度香料飯", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "土耳其烤肉捲", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["冰紅茶", "無糖烏龍茶", "檸檬茶", "氣泡水"]}, {"name": "希臘沙威瑪", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "中東鷹嘴豆泥拼盤", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "摩洛哥燉鍋", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "西班牙烘蛋", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "西班牙蒜香蝦", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "義式帕尼尼", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "義式佛卡夏三明治", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "德式香腸拼盤", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "法式鹹派", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "法式可麗餅鹹食", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "美式辣雞翅", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["冰烏龍茶", "無糖綠茶", "檸檬氣泡水", "酸梅湯"]}, {"name": "美式烤起司三明治", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "墨西哥玉米片", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "墨西哥起司餅", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}, {"name": "夏威夷蒜香蝦飯", "desc": "平常比較少選？今天剛好換換口味。", "drinks": ["無糖烏龍茶", "冷泡茶", "檸檬水", "氣泡水"]}]};
+const FOOD_EN = {"taiwan": [{"name": "Cheeseburger", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Grilled Chicken Sandwich", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Tenders", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Fish and Chips", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Meatloaf", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Roast Chicken", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "BBQ Chicken", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Pulled Pork Sandwich", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Philly Cheesesteak", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Turkey Sandwich", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Club Sandwich", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Grilled Cheese", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Pot Pie", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Shepherd’s Pie", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Mac and Cheese", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Baked Potato", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Loaded Potato", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken and Rice", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Beef Stew", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Chicken Soup", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Tomato Soup with Toast", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Tuna Melt", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Sloppy Joe", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Breakfast-for-Dinner", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "BBQ Pulled Chicken", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Crispy Chicken Wrap", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Beef Chili", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Quesadilla", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Baked Pasta", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Sausage and Peppers", "desc": "Easy, familiar, satisfying — a solid pick when you do not want to overthink it.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}], "noodles": [{"name": "Spaghetti Bolognese", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Penne Arrabbiata", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Fettuccine Alfredo", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Pesto Pasta", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Lasagna", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Macaroni Pasta Bake", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Fried Rice", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Egg Fried Rice", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Beef Fried Rice", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Chicken Teriyaki Rice Bowl", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Salmon Rice Bowl", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Bibimbap", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Beef Bulgogi Bowl", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Katsu Curry", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Japanese Curry Rice", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Tonkotsu Ramen", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Miso Ramen", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Shoyu Ramen", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Udon Noodle Soup", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Yakisoba", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Pad Thai", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Pad See Ew", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Pho", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Bun Bo Noodle Bowl", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Laksa", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Lo Mein", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Dan Dan Noodles", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Singapore Noodles", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Chicken Biryani", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Beef Rice Bowl", "desc": "Warm, filling, and easy to crave. This is a good call today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}], "world": [{"name": "Margherita Pizza", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Pepperoni Pizza", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Neapolitan Pizza", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Chicken Tacos", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Beef Tacos", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Fish Tacos", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Burrito", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Burrito Bowl", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Fajitas", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Cheese Quesadilla", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Butter Chicken", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Tikka Masala", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chana Masala", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Thai Green Curry", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Thai Red Curry", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Thai Basil Chicken", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Vietnamese Banh Mi", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Vietnamese Rice Bowl", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Korean Fried Chicken", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Korean BBQ", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Kimchi Stew", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Sushi Rolls", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Green Tea", "Sparkling Water", "Iced Tea", "Lemon Water"]}, {"name": "Salmon Sushi", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Green Tea", "Sparkling Water", "Iced Tea", "Lemon Water"]}, {"name": "Chicken Katsu", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Greek Chicken Gyro", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Falafel Pita", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Mediterranean Chicken Plate", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Spanish Paella", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Turkish Kebab", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Lebanese Chicken Shawarma", "desc": "Switch up the usual and give today a different flavor.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}], "hearty": [{"name": "Double Cheeseburger", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "BBQ Ribs", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Fried Chicken", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Buffalo Wings", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Steak and Fries", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Grilled Steak", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Chicken Parmesan", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Meatball Sub", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Loaded Nachos", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Deep-Dish Pizza", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "BBQ Brisket", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Pulled Pork Plate", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Schnitzel", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Pork Schnitzel", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Beef Pot Roast", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Roast Dinner", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Sausage and Mash", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Cottage Pie", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Beef Lasagna", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Baked Ziti", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Alfredo", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Creamy Mushroom Pasta", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Hot Pot", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Korean BBQ Platter", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "Japanese Yakiniku", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Teriyaki Chicken Plate", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Fish Taco Platter", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Crispy Fish Sandwich", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Burger", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}, {"name": "BBQ Chicken Pizza", "desc": "Go for something satisfying and make the meal count.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Cola"]}], "light": [{"name": "Grilled Chicken Salad", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Caesar Salad", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Greek Salad", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Tuna Salad", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Salmon Salad", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Poke Bowl", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Green Tea", "Sparkling Water", "Iced Tea", "Lemon Water"]}, {"name": "Chicken Grain Bowl", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Falafel Bowl", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Mediterranean Bowl", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Wrap", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Turkey Wrap", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Veggie Wrap", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Tuna Sandwich", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Turkey Sandwich", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Caprese Sandwich", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Panini", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Avocado Toast", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Soup and Sandwich", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Minestrone Soup", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Chicken Noodle Soup", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Tomato Basil Soup", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Vietnamese Spring Rolls", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Sushi Bowl", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Green Tea", "Sparkling Water", "Iced Tea", "Lemon Water"]}, {"name": "Cold Soba Noodles", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Green Tea", "Sparkling Water", "Iced Tea", "Lemon Water"]}, {"name": "Rice Paper Rolls", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Grilled Fish Plate", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken Souvlaki Salad", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Veggie Quesadilla", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Hummus and Pita Plate", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Baked Sweet Potato Bowl", "desc": "Fresh, easy, and still feels like a real meal.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}], "brunch": [{"name": "Pancakes", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Waffles", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "French Toast", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Eggs Benedict", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Avocado Toast with Egg", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Breakfast Burrito", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Breakfast Sandwich", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Bagel with Egg and Cheese", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Bagel with Smoked Salmon", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Omelet", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Scrambled Eggs and Toast", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Breakfast Tacos", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Breakfast Quesadilla", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Hash Browns and Eggs", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Chicken and Waffles", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Breakfast Burger", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Croissant Sandwich", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Breakfast Bowl", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Shakshuka", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Huevos Rancheros", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Egg and Sausage Muffin", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Bacon and Egg Toast", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Granola and Yogurt Bowl", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Fruit and Toast Plate", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Breakfast Potatoes and Eggs", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Savory Crepes", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Breakfast Panini", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Spinach Omelet", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Mushroom Omelet", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}, {"name": "Brunch Chicken Sandwich", "desc": "Breakfast, late breakfast, or brunch — this one works.", "drinks": ["Coffee", "Black Tea", "Orange Juice", "Milk"]}], "surprise": [{"name": "Korean Corn Dog", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Japanese Okonomiyaki", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Takoyaki", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Onigiri Plate", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Curry Udon", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Kimbap", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Tteokbokki", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Vietnamese Bun Cha", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Malaysian Curry Noodles", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Singapore Hainanese Chicken", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Hong Kong Wonton Noodles", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Green Tea", "Sparkling Water", "Lemon Water"]}, {"name": "Hong Kong Roast Meat Rice", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Indian Tandoori Chicken", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Indian Biryani", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Turkish Pide", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Greek Moussaka", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Lebanese Mezze Plate", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Moroccan Tagine", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Spanish Tortilla", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Spanish Garlic Shrimp", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Italian Panini", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Italian Focaccia Sandwich", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "German Sausage Plate", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "French Savory Crepe", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "French Quiche", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Cajun Chicken Pasta", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Jerk Chicken Plate", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemonade", "Unsweetened Green Tea"]}, {"name": "Cuban Sandwich", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Peruvian Chicken", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}, {"name": "Hawaiian Garlic Shrimp", "desc": "Not your usual pick? That is exactly why it might be fun today.", "drinks": ["Iced Tea", "Sparkling Water", "Lemon Water", "Unsweetened Tea"]}]};
+const savedLang=localStorage.getItem("eatTodayLang");
+let LANG=savedLang || ((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en');
+function getCategories(){return CATEGORY_DATA.map(x=>({id:x.id,label:x[LANG]}));}
+let CATEGORIES=getCategories();
+const TOOLS_URL = "";
+const labels=document.getElementById('labels'), wheel=document.getElementById('wheel');
+let rotation=0,current=null;
+let recentFoods=JSON.parse(localStorage.getItem('eatRecentFoods')||'[]');
+let recentCats=JSON.parse(localStorage.getItem('eatRecentCats')||'[]');
+function renderWheel(){labels.innerHTML='';CATEGORIES.forEach((c,i)=>{const a=(i*360/7)-90,rad=a*Math.PI/180,radius=36;const x=50+Math.cos(rad)*radius,y=50+Math.sin(rad)*radius;const d=document.createElement('div');d.className='slot';d.textContent=c.label;d.style.left=x+'%';d.style.top=y+'%';d.style.transform=`translate(-50%,-50%) rotate(${a+90}deg)`;labels.appendChild(d);});}
+function chooseCategory(){let choices=CATEGORIES.map((c,i)=>({c,i,w:recentCats[0]===c.id?0.35:recentCats.includes(c.id)?0.7:1}));let total=choices.reduce((a,x)=>a+x.w,0),r=Math.random()*total;for(const x of choices){r-=x.w;if(r<=0)return x;}return choices[0];}
+function foodFor(category){const db=LANG==='zh'?FOOD_ZH:FOOD_EN;const list=db[category.id]||[];let candidates=list.filter(x=>!recentFoods.includes(LANG+':'+x.name));if(candidates.length<4)candidates=list;const item=candidates[Math.floor(Math.random()*candidates.length)];const id=LANG+':'+item.name;recentFoods=[id,...recentFoods.filter(x=>x!==id)].slice(0,42);recentCats=[category.id,...recentCats.filter(x=>x!==category.id)].slice(0,4);localStorage.setItem('eatRecentFoods',JSON.stringify(recentFoods));localStorage.setItem('eatRecentCats',JSON.stringify(recentCats));const drink=item.drinks[Math.floor(Math.random()*item.drinks.length)];return {category,title:item.name,text:item.desc,drink,id};}
+function spin(){const pick=chooseCategory(),idx=pick.i;const target=360-(idx*360/7);rotation+=5*360+target-(rotation%360);wheel.style.transform=`rotate(${rotation}deg)`;labels.style.transform=`rotate(${rotation}deg)`;document.getElementById('go').disabled=true;setTimeout(()=>{showResult(foodFor(CATEGORIES[idx]));document.getElementById('go').disabled=false;if(window.SmithPet)window.SmithPet.onSpin();},4750);}
+function showResult(m){current=m;document.getElementById('rName').textContent=(LANG==='zh'?'🍽️ 今天就吃：':'🍽️ Today’s pick: ')+m.title;document.getElementById('rFeature').innerHTML=`<div style="font-size:22px;font-weight:900;line-height:1.38">${m.text}</div>`;document.getElementById('rNote').textContent=(LANG==='zh'?'🥤 搭一杯試試：':'🥤 Pair it with: ')+m.drink;document.getElementById('doneBtn').disabled=false;document.getElementById('doneBtn').textContent=LANG==='zh'?'✅ 就吃這個 · 領獎勵':'✅ That’s My Pick · Earn Reward';document.getElementById('modal').classList.add('show');}
+const SHARE_URL=""; // 正式網址之後只填這一處；留空時自動用目前公開頁面網址
+function getShareUrl(){
+ if(SHARE_URL)return SHARE_URL;
+ if(location.protocol==='http:'||location.protocol==='https:')return location.href.split('#')[0].split('?')[0];
+ return '';
+}
+function shareText(){
+ if(!current)return '';
+ const url=getShareUrl();
+ const body=LANG==='zh'
+ ?`🍽️ 今天轉盤幫我選：${current.title}！
+🥤 搭一杯：${current.drink}
+
+命運都幫我決定了，我接受 😆
+你今天吃什麼？也來轉一次：`
+ :`🍽️ My food wheel picked: ${current.title}!
+🥤 Pair it with: ${current.drink}
+
+The wheel has spoken — I'm going with it 😆
+Can't decide what to eat? Spin yours:`;
+ return url?`${body}
+${url}`:body;
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return true}}
+function toast(msg='✓ Done'){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+document.getElementById('go').onclick=spin;document.getElementById('spinAgain').onclick=spin;document.getElementById('petOpen').onclick=()=>window.SmithPet&&window.SmithPet.open();document.getElementById('close').onclick=()=>document.getElementById('modal').classList.remove('show');
+
+document.getElementById('facebookBtn').onclick=async()=>{
+ if(!current)return;
+ const url=getShareUrl();
+ await copyText(shareText());
+ toast(LANG==='zh'?'✓ 文案已複製，正在開啟 Facebook…':'✓ Caption copied — opening Facebook…');
+ setTimeout(()=>{
+   const target=url
+     ?'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)
+     :'https://www.facebook.com/';
+   window.open(target,'_blank','noopener');
+ },2000);
+};
+document.getElementById('threadsBtn').onclick=()=>{
+ if(!current)return;
+ window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(shareText()),'_blank','noopener');
+};
+document.getElementById('xBtn').onclick=()=>{
+ if(!current)return;
+ window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText()),'_blank','noopener');
+};
+document.getElementById('lineBtn').onclick=()=>{
+ if(!current)return;
+ window.open('https://line.me/R/share?text='+encodeURIComponent(shareText()),'_blank','noopener');
+};
+
+
+document.getElementById('doneBtn').onclick=async function(){if(!current||this.disabled)return;this.disabled=true;let r={granted:false,remaining:0};if(window.SmithPet&&window.SmithPet.onMissionDone)r=await window.SmithPet.onMissionDone()||r;if(r.granted){this.textContent=LANG==='zh'?'✅ 決定了！獎勵已領取':'✅ Picked! Reward claimed';toast(LANG==='zh'?`🏆 獎勵已領取！今天還可以領 ${r.remaining} 次。`:`🏆 Reward claimed! ${r.remaining} reward${r.remaining===1?'':'s'} left today.`);}else{this.textContent=LANG==='zh'?'✅ 決定了！今天獎勵已領完':'✅ Picked! Today’s rewards are done';toast(LANG==='zh'?'🎉 今天 3 次獎勵都領完了，明天再來！':'🎉 All 3 rewards claimed today. Come back tomorrow!');}};
+document.getElementById('toolsBtn').onclick=()=>{if(TOOLS_URL)location.href=TOOLS_URL;else toast(LANG==='zh'?'🔥 更多 Smith Studio 工具即將推出。':'🔥 More Smith Studio tools are coming soon.')};
+function applyLang(lang){LANG=lang;localStorage.setItem('eatTodayLang',lang);document.documentElement.lang=lang==='zh'?'zh-Hant':'en';CATEGORIES=getCategories();const zh=lang==='zh';document.getElementById('langZh').classList.toggle('active',zh);document.getElementById('langEn').classList.toggle('active',!zh);document.getElementById('mainTitle').textContent=zh?'今天吃什麼？':'What Should I Eat Today?';document.getElementById('mainSub').textContent=zh?'選不出來？轉一下，今天就吃這個。':"Can't decide? Spin it and call it a meal.";document.getElementById('hero1').textContent=zh?'🍽️ 轉一次，直接決定今天吃什麼。':'🍽️ One spin. One meal. Decision made.';document.getElementById('hero2').textContent=zh?'同一類也有很多選擇，近期吃過的不會一直重複。':'Plenty of picks, with recent repeats kept out of the way.';document.getElementById('spinIt').textContent=zh?'轉一下':'SPIN IT';document.getElementById('spinAgain').textContent=zh?'🎲 換一個':'🎲 Pick Again';document.getElementById('petOpen').textContent=zh?'🐾 我的小夥伴':'🐾 My Buddy';document.getElementById('footText').innerHTML=zh?'僅供娛樂與靈感參考，請依個人飲食需求與實際情況自行選擇。':'For fun & inspiration only. Choose based on your own dietary needs and circumstances.';document.getElementById('missionLabel').textContent=zh?'今天吃這個':"TODAY'S PICK";document.getElementById('doneBtn').textContent=zh?'✅ 就吃這個 · 領獎勵':'✅ That’s My Pick · Earn Reward';document.getElementById('toolsBtn').textContent=zh?'🔥 更多工具':'🔥 More Tools';
+document.getElementById('lineBtn').textContent='LINE';
+renderWheel();if(window.SmithPet&&window.SmithPet.render)window.SmithPet.render();}
+document.getElementById('langZh').onclick=()=>applyLang('zh');document.getElementById('langEn').onclick=()=>applyLang('en');applyLang(LANG);
+</script>
+<script>
+(function(){
+    "use strict";
+
+    const DB_NAME = "smith_pet_eat_today_db";
+    const STORE = "state";
+    const KEY = "do-today-wheel-pet-v1";
+    const species = [
+        {id:"auroracat", label:"Aurora Cat", c1:"#a9b8ff", c2:"#6476df", ear:"cat", mark:"star"},
+        {id:"peachfox", label:"Peach Fox", c1:"#ffb08f", c2:"#df6f67", ear:"fox", mark:"flame"},
+        {id:"snowbunny", label:"Snow Bunny", c1:"#fff7ff", c2:"#cabfe9", ear:"bunny", mark:"moon"},
+        {id:"riverotter", label:"River Otter", c1:"#d6aa7e", c2:"#8d644d", ear:"round", mark:"wave"},
+        {id:"sunnychick", label:"Sunny Chick", c1:"#ffe47d", c2:"#eeb23a", ear:"chick", mark:"spark"},
+        {id:"nightpenguin", label:"Night Penguin", c1:"#7898ba", c2:"#334b69", ear:"penguin", mark:"star"},
+        {id:"jade_dragon", label:"Jade Dragon", c1:"#89e0c3", c2:"#319e7c", ear:"dragon", mark:"spark"},
+        {id:"mintfrog", label:"Mint Frog", c1:"#9fe28a", c2:"#55ae68", ear:"frog", mark:"leaf"},
+        {id:"caramelham", label:"Caramel Hamster", c1:"#e6bd99", c2:"#ad795a", ear:"hamster", mark:"comet"},
+        {id:"silverbadger", label:"Silver Raccoon", c1:"#bcc3cf", c2:"#687483", ear:"raccoon", mark:"leaf"},
+        {id:"forestbear", label:"Forest Bear", c1:"#a9cf9d", c2:"#658b66", ear:"bear", mark:"moss"},
+        {id:"skybluepup", label:"Sky Pup", c1:"#90d5f5", c2:"#478fc4", ear:"dog", mark:"drop"}
+    ];
+    const thresholds = [0, 80, 220, 500];
+    const stageNames = ["Waiting to Hatch","Baby","Growing","Mature","Shining"];
+    const shop = [
+        {id:"cap", name:"Blue Cap", price:60, type:"wear"},
+        {id:"glasses", name:"Tiny Shades", price:90, type:"wear"},
+        {id:"scarf", name:"Cozy Scarf", price:120, type:"wear"},
+        {id:"crown", name:"Tiny Crown", price:260, type:"wear"},
+        {id:"headphones", name:"Headphones", price:180, type:"wear"},
+        {id:"cape", name:"Star Cape", price:220, type:"wear"},
+        {id:"habitat-forest", name:"Forest Cabin", price:150, type:"habitat"},
+        {id:"habitat-sunset", name:"Sunset Hill", price:180, type:"habitat"},
+        {id:"habitat-night", name:"Starry Camp", price:240, type:"habitat"},
+        {id:"habitat-cafe", name:"Cozy Café", price:200, type:"habitat"}
+    ];
+
+    let state = null;
+    let db = null;
+    let deferredInstall = null;
+    let toastTimer = null;
+
+    function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+    function isStandalone(){
+        return window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+    }
+    function transferPayload(src){
+        if(!src) return null;
+        const keys=[
+            "claimed","hatched","species","name","xp","coins","mood","hunger",
+            "lastSeen","lastDaily","lastPat","streak","lastStreakDate","spinDate",
+            "spinRewards","navDate","owned","equipped","habitat","hatchPending",
+            "hatchSpinCount","lastGreetingDate","installInviteShown","missionRewardDate","missionRewardCount"
+        ];
+        const out={};
+        keys.forEach(k=>{ if(src[k] !== undefined) out[k]=src[k]; });
+        return out;
+    }
+    function encodeTransfer(src){
+        try{
+            const json=JSON.stringify(transferPayload(src));
+            const bytes=new TextEncoder().encode(json);
+            let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+        }catch(_){ return null; }
+    }
+    function decodeTransfer(token){
+        try{
+            let b64=token.replace(/-/g,"+").replace(/_/g,"/");
+            while(b64.length%4) b64+="=";
+            const bin=atob(b64);
+            const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+            return JSON.parse(new TextDecoder().decode(bytes));
+        }catch(_){ return null; }
+    }
+    function readTransferFromUrl(){
+        try{
+            const token=new URL(location.href).searchParams.get("pet_state");
+            const data=token ? decodeTransfer(token) : null;
+            return data && typeof data==="object" ? data : null;
+        }catch(_){ return null; }
+    }
+    function syncTransferUrl(){
+        // Safari and an iOS Home Screen Web App intentionally do not share the same
+        // local website storage. While still in Safari, keep a compact snapshot in
+        // the current URL so Add to Home Screen can hand the pet to the new app once.
+        if(!isIOS() || isStandalone() || !state) return;
+        const token=encodeTransfer(state);
+        if(!token) return;
+        try{
+            const u=new URL(location.href);
+            if(u.searchParams.get("pet_state")===token) return;
+            u.searchParams.set("pet_state",token);
+            history.replaceState(history.state,"",u.pathname+u.search+u.hash);
+        }catch(_){}
+    }
+
+    function today(){
+        const d=new Date();
+        const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+        return `${y}-${m}-${day}`;
+    }
+    function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+    function defaultState(){
+        return {
+            claimed:true, hatched:false, species:null, name:"Mystery Egg",
+            xp:0, coins:20, mood:100, hunger:100,
+            lastSeen:Date.now(), lastDaily:null, lastPat:0,
+            streak:1, lastStreakDate:null,
+            spinDate:null, spinRewards:0, navDate:null,
+            owned:[], equipped:null, habitat:null,
+            hatchPending:false, hatchSpinCount:0,
+            lastGreetingDate:null, installInviteShown:false,
+            missionRewardDate:null, missionRewardCount:0
+        };
+    }
+    async function openDB(){
+        return new Promise((resolve,reject)=>{
+            try{
+                const req=indexedDB.open(DB_NAME,1);
+                req.onupgradeneeded=()=>{ if(!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+                req.onsuccess=()=>{ db=req.result; resolve(db); };
+                req.onerror=()=>reject(req.error);
+            }catch(e){ reject(e); }
+        });
+    }
+    async function load(){
+        let raw=null;
+        try{
+            await openDB();
+            raw=await new Promise((resolve,reject)=>{
+                const tx=db.transaction(STORE,"readonly");
+                const req=tx.objectStore(STORE).get(KEY);
+                req.onsuccess=()=>resolve(req.result||null);
+                req.onerror=()=>reject(req.error);
+            });
+        }catch(e){
+            try{ raw=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(_){}
+        }
+        // iOS keeps Safari and an installed Home Screen Web App in separate storage.
+        // On the app's first launch only, import the snapshot carried by its install URL.
+        if(!raw){
+            const transferred=readTransferFromUrl();
+            if(transferred) raw=transferred;
+        }
+        state=Object.assign(defaultState(), raw||{});
+        // The mystery egg lives inside the tool automatically.
+        state.claimed=true;
+        decay();
+        updateStreak();
+        await save();
+        render();
+        maybeGreet();
+    }
+    async function save(){
+        state.lastSeen=Date.now();
+        try{
+            if(!db) await openDB();
+            await new Promise((resolve,reject)=>{
+                const tx=db.transaction(STORE,"readwrite");
+                tx.objectStore(STORE).put(state,KEY);
+                tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+            });
+        }catch(e){
+            try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(_){}
+        }
+    }
+    function decay(){
+        const now=Date.now();
+        const hours=Math.max(0,(now-(state.lastSeen||now))/36e5);
+        state.hunger=clamp(Math.round(state.hunger-hours*1.35),8,100);
+        state.mood=clamp(Math.round(state.mood-hours*.55),18,100);
+    }
+    function updateStreak(){
+        const t=today();
+        if(!state.lastStreakDate){ state.lastStreakDate=t; state.streak=1; return; }
+        if(state.lastStreakDate===t) return;
+        const prev=new Date(state.lastStreakDate+"T00:00:00");
+        const cur=new Date(t+"T00:00:00");
+        const d=Math.round((cur-prev)/86400000);
+        state.streak=(d===1)?(state.streak||1)+1:1;
+        state.lastStreakDate=t;
+    }
+    function stage(){
+        if(!state.hatched) return 0;
+        if(state.xp>=thresholds[3]) return 4;
+        if(state.xp>=thresholds[2]) return 3;
+        if(state.xp>=thresholds[1]) return 2;
+        return 1;
+    }
+    function nextThreshold(){
+        const s=stage();
+        if(s===0) return 0;
+        if(s>=4) return state.xp;
+        return thresholds[s];
+    }
+    function eggSvg(){
+        return `<svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs><linearGradient id="eggG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eaf6ff"/><stop offset=".55" stop-color="#9dd9ff"/><stop offset="1" stop-color="#5b9ee8"/></linearGradient></defs>
+            <ellipse cx="80" cy="140" rx="46" ry="10" fill="rgba(0,0,0,.18)"/>
+            <path d="M80 18C49 18 33 61 36 94c3 31 19 48 44 48s41-17 44-48C127 61 111 18 80 18Z" fill="url(#eggG)" stroke="#d7efff" stroke-width="4"/>
+            <path d="M49 74c14-9 21-2 31 5 12 8 20 5 31-3" fill="none" stroke="#3f78c8" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+            <circle cx="58" cy="54" r="7" fill="#fff" opacity=".75"/>
+        </svg>`;
+    }
+    function earSvg(type,c2){
+        const f={
+            cat:`<path d="M47 45 55 18 72 43Z" fill="${c2}"/><path d="M113 45 105 18 88 43Z" fill="${c2}"/>`,
+            fox:`<path d="M43 48 52 12 72 43Z" fill="${c2}"/><path d="M117 48 108 12 88 43Z" fill="${c2}"/><path d="M50 35 54 21 63 39Z" fill="#ffd3bd"/><path d="M110 35 106 21 97 39Z" fill="#ffd3bd"/>`,
+            bunny:`<ellipse cx="57" cy="29" rx="10" ry="27" fill="${c2}" transform="rotate(-12 57 29)"/><ellipse cx="103" cy="29" rx="10" ry="27" fill="${c2}" transform="rotate(12 103 29)"/>`,
+            round:`<circle cx="49" cy="42" r="14" fill="${c2}"/><circle cx="111" cy="42" r="14" fill="${c2}"/>`,
+            chick:`<path d="M70 40 80 20 88 40Z" fill="${c2}"/>`,
+            penguin:``,
+            dragon:`<path d="M47 45 54 19 69 41Z" fill="${c2}"/><path d="M113 45 106 19 91 41Z" fill="${c2}"/><path d="M76 32 80 11 85 32Z" fill="#e5ffdc"/>`,
+            frog:`<circle cx="55" cy="42" r="16" fill="${c2}"/><circle cx="105" cy="42" r="16" fill="${c2}"/>`,
+            hamster:`<circle cx="49" cy="42" r="15" fill="${c2}"/><circle cx="111" cy="42" r="15" fill="${c2}"/>`,
+            raccoon:`<path d="M47 46 54 18 72 43Z" fill="${c2}"/><path d="M113 46 106 18 88 43Z" fill="${c2}"/>`,
+            bear:`<circle cx="49" cy="42" r="15" fill="${c2}"/><circle cx="111" cy="42" r="15" fill="${c2}"/>`,
+            dog:`<path d="M44 42c-13 4-16 19-8 30 8-6 17-14 21-27Z" fill="${c2}"/><path d="M116 42c13 4 16 19 8 30-8-6-17-14-21-27Z" fill="${c2}"/>`
+        }; return f[type]||"";
+    }
+    function markSvg(mark){
+        const f={
+            moon:`<path d="M80 46c8 0 14 6 14 14-8-5-17 1-17 10-6-2-10-7-10-13 0-6 5-11 13-11Z" fill="#fff" opacity=".45"/>`,
+            flame:`<path d="M80 43c10 10 11 18 2 27 1-8-8-8-7-17-8 7-8 16 1 22" fill="#fff2d3" opacity=".7"/>`,
+            cloud:`<path d="M65 57c3-8 10-10 16-5 7-5 14-1 15 6 7 0 10 9 3 13H63c-8-4-5-14 2-14Z" fill="#fff" opacity=".5"/>`,
+            wave:`<path d="M61 61c8-9 17-7 23 0 6 7 13 7 19-1" fill="none" stroke="#eafcff" stroke-width="5" stroke-linecap="round" opacity=".65"/>`,
+            sprout:`<path d="M80 47v15" stroke="#fff7ce" stroke-width="4" stroke-linecap="round"/><ellipse cx="72" cy="48" rx="8" ry="4" fill="#fff7ce" transform="rotate(25 72 48)"/><ellipse cx="88" cy="46" rx="8" ry="4" fill="#fff7ce" transform="rotate(-25 88 46)"/>`,
+            star:`<path d="m80 47 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1Z" fill="#fff" opacity=".55"/>`,
+            spark:`<path d="M80 45v24M68 57h24" stroke="#e9ffef" stroke-width="4" stroke-linecap="round" opacity=".65"/>`,
+            dot:`<circle cx="80" cy="58" r="7" fill="#eaffdd" opacity=".65"/>`,
+            comet:`<circle cx="74" cy="57" r="6" fill="#fff2dc" opacity=".65"/><path d="M80 52c10-9 17-10 25-8" fill="none" stroke="#fff2dc" stroke-width="4" stroke-linecap="round" opacity=".55"/>`,
+            leaf:`<path d="M80 45c13 2 17 11 7 20-8 7-16 2-17-7-1-7 4-11 10-13Z" fill="#e2ffd8" opacity=".6"/><path d="M73 64 88 49" stroke="#b8e5aa" stroke-width="2"/>`,
+            moss:`<circle cx="72" cy="55" r="6" fill="#e6f6d7" opacity=".55"/><circle cx="86" cy="59" r="5" fill="#e6f6d7" opacity=".42"/>`,
+            drop:`<path d="M80 44c10 13 10 20 0 27-10-7-10-14 0-27Z" fill="#e6f8ff" opacity=".6"/>`
+        }; return f[mark]||"";
+    }
+    function accessorySvg(id){
+        const f={
+            cap:`<path d="M48 42c7-18 42-24 61-6l-4 11H51Z" fill="#2386df" stroke="#bde7ff" stroke-width="2"/><path d="M95 44c16-2 22 1 28 8-11 4-23 5-34 0Z" fill="#0f5fab"/>`,
+            glasses:`<g fill="rgba(8,14,24,.88)" stroke="#d7efff" stroke-width="3"><rect x="48" y="67" width="26" height="17" rx="7"/><rect x="86" y="67" width="26" height="17" rx="7"/><path d="M74 74h12"/></g>`,
+            scarf:`<path d="M53 108c18 11 39 11 55 0l5 14c-19 12-44 12-64 0Z" fill="#e76f51"/><path d="M93 118 108 145l12-5-11-25Z" fill="#d85b42"/>`,
+            crown:`<path d="M55 43 61 20l17 15 12-19 12 19 18-15 5 27Z" fill="#ffd84a" stroke="#fff0a1" stroke-width="3"/><circle cx="62" cy="24" r="3" fill="#ff6b6b"/><circle cx="90" cy="20" r="3" fill="#60a5fa"/><circle cx="119" cy="24" r="3" fill="#34d399"/>`,
+            headphones:`<path d="M46 78c0-31 68-31 68 0" fill="none" stroke="#18314e" stroke-width="9"/><rect x="39" y="74" width="17" height="31" rx="8" fill="#48a8ef"/><rect x="104" y="74" width="17" height="31" rx="8" fill="#48a8ef"/>`,
+            cape:`<path d="M104 104c18 13 20 37 7 48-9-10-19-15-31-17l8-29Z" fill="#7657cf" opacity=".95"/><path d="m108 120 3 6 7 1-5 4 1 7-6-3-6 3 1-7-5-4 7-1Z" fill="#f8f2ff"/>`
+        }; return f[id]||"";
+    }
+    function accessoryTransform(ear,id){
+        const y={
+            cap:{frog:-24,bunny:-12,dragon:-10,chick:-10,round:-6,hamster:-6,bear:-6,cat:-4,fox:-4,raccoon:-4,dog:-2},
+            glasses:{frog:-30},
+            crown:{frog:-26,bunny:-16,dragon:-12,chick:-10,round:-6,hamster:-6,bear:-6,cat:-4,fox:-4,raccoon:-4,dog:-2},
+            headphones:{frog:-12}
+        }[id]?.[ear] || 0;
+        return y ? `translate(0 ${y})` : "";
+    }
+    function fittedAccessorySvg(sp,id){
+        const art=accessorySvg(id);
+        if(!art) return "";
+        const t=accessoryTransform(sp?.ear,id);
+        return t ? `<g transform="${t}">${art}</g>` : art;
+    }
+    function petSvg(sp, s, accessory){
+        if(!sp || s===0) return eggSvg();
+        const scale=[1,.78,.9,1,1.08][s]||1;
+        const eyeY = sp.ear==="frog"?72:76;
+        const belly = (sp.ear==="penguin")?`<ellipse cx="80" cy="111" rx="31" ry="35" fill="#eef7fb" opacity=".9"/>`:`<ellipse cx="80" cy="112" rx="28" ry="31" fill="#fff" opacity=".18"/>`;
+        const raccoon = sp.ear==="raccoon"?`<path d="M50 68c17-11 43-11 60 0l-7 20c-14-10-32-10-46 0Z" fill="#26313d" opacity=".55"/>`:"";
+        const frogEyes = sp.ear==="frog"?`<circle cx="55" cy="42" r="7" fill="#111827"/><circle cx="105" cy="42" r="7" fill="#111827"/>`:"";
+        const chickBeak = sp.ear==="chick"?`<path d="M75 87h10l-5 8Z" fill="#e88321"/>`:"";
+        return `<svg viewBox="0 0 160 170" aria-hidden="true">
+            <defs><linearGradient id="petG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></linearGradient></defs>
+            <g transform="translate(80 86) scale(${scale}) translate(-80 -86)"><ellipse cx="80" cy="111" rx="49" ry="48" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="3"/>
+                ${earSvg(sp.ear,sp.c2)}
+                <ellipse cx="80" cy="115" rx="45" ry="43" fill="url(#petG)"/>
+                <circle cx="80" cy="78" r="45" fill="url(#petG)"/>
+                ${raccoon}${markSvg(sp.mark)}${belly}
+                ${frogEyes}
+                ${sp.ear!=="frog"?`<ellipse cx="64" cy="${eyeY}" rx="5" ry="7" fill="#10202d"/><ellipse cx="96" cy="${eyeY}" rx="5" ry="7" fill="#10202d"/><circle cx="62" cy="${eyeY-3}" r="2" fill="#fff"/><circle cx="94" cy="${eyeY-3}" r="2" fill="#fff"/><circle cx="66" cy="${eyeY+1}" r=".9" fill="#fff" opacity=".8"/><circle cx="98" cy="${eyeY+1}" r=".9" fill="#fff" opacity=".8"/>`:""}
+                <path d="M74 92c4 4 8 4 12 0" fill="none" stroke="#243241" stroke-width="3" stroke-linecap="round"/>
+                ${chickBeak}
+                <ellipse cx="49" cy="92" rx="7" ry="4" fill="#ff9db2" opacity=".38"/><ellipse cx="111" cy="92" rx="7" ry="4" fill="#ff9db2" opacity=".38"/>
+                <ellipse cx="49" cy="142" rx="17" ry="7" fill="${sp.c2}" opacity=".8"/><ellipse cx="111" cy="142" rx="17" ry="7" fill="${sp.c2}" opacity=".8"/>
+                ${fittedAccessorySvg(sp,accessory)}
+                ${s===4?`<g fill="#e8f7ff" opacity=".8"><circle cx="30" cy="50" r="3"/><circle cx="132" cy="65" r="2.5"/><circle cx="126" cy="24" r="2"/><path d="M31 35v10M26 40h10M132 100v9M128 104h9" stroke="#e8f7ff" stroke-width="2" stroke-linecap="round"/></g>`:""}
+            </g>
+        </svg>`;
+    }
+    function currentSpecies(){ return species.find(x=>x.id===state.species)||null; }
+    function render(){
+        if(!state) return;
+        const s=stage(), sp=currentSpecies();
+        const fabArt=document.getElementById("pet-fab-art");
+        if(fabArt) fabArt.innerHTML = s===0 ? eggSvg() : petSvg(sp,s,state.equipped);
+        const badge=document.getElementById("pet-fab-badge");
+        if(badge) badge.textContent = s===0 ? "🥚" : `Lv${s}`;
+        const fab=document.getElementById("pet-fab");
+        if(fab) fab.classList.toggle("attention", !!state.hatchPending);
+
+        const art=document.getElementById("pet-art");
+        if(art) art.innerHTML = s===0 ? eggSvg() : petSvg(sp,s,state.equipped);
+        const scene=document.getElementById("pet-scene");
+        if(scene){
+            scene.className="pet-scene";
+            if(state.habitat) scene.classList.add(state.habitat);
+        }
+
+        setText("pet-name", s===0 ? "Mystery Egg" : state.name);
+        setText("pet-stage", stageNames[s]);
+        setText("pet-mood-value", Math.round(state.mood));
+        setText("pet-hunger-value", Math.round(state.hunger));
+        setText("pet-coins", state.coins);
+        setText("pet-streak", `${state.streak||1} day streak`);
+        setWidth("pet-mood-bar", state.mood);
+        setWidth("pet-hunger-bar", state.hunger);
+
+        let xpPct=0, xpLabel="";
+        if(s===0){ xpLabel=`${Math.max(0,2-(state.hatchSpinCount||0))} more spins to hatch`; }
+        else if(s>=4){ xpPct=100; xpLabel=`${state.xp} / MAX`; }
+        else {
+            const prev = s===1 ? 0 : thresholds[s-1];
+            const next = thresholds[s];
+            xpPct=clamp((state.xp-prev)/(next-prev)*100,0,100);
+            xpLabel=`${state.xp} / ${next}`;
+        }
+        setText("pet-xp-label",xpLabel); setWidth("pet-xp-bar",xpPct);
+
+        const copy=document.getElementById("pet-home-copy");
+        if(copy){
+            if(s===0) copy.innerHTML="This egg hatches after your second spin. Keep using the wheel and Daily Care to help your buddy grow.";
+            else copy.innerHTML=`You hatched a <b style="color:#fff">${sp.label}</b>. Your buddy never dies or resets — just come back whenever you want.`;
+        }
+        const input=document.getElementById("pet-name-input");
+        if(input){ input.disabled=s===0; input.placeholder=s===0?"Name after hatching":"Name your buddy"; }
+        const feed=document.getElementById("pet-feed-btn");
+        if(feed) feed.disabled=s===0 || state.coins<8;
+        const pat=document.getElementById("pet-pat-btn");
+        if(pat) pat.disabled=s===0;
+        renderShop();
+    }
+    function setText(id,v){ const e=document.getElementById(id); if(e)e.textContent=v; }
+    function setWidth(id,v){ const e=document.getElementById(id); if(e)e.style.width=clamp(v,0,100)+"%"; }
+
+    function renderShop(){
+        const grid=document.getElementById("pet-shop-grid"); if(!grid||!state)return;
+        grid.innerHTML="";
+        shop.forEach(it=>{
+            const owned=state.owned.includes(it.id);
+            const equipped=(it.type==="wear"&&state.equipped===it.id)||(it.type==="habitat"&&state.habitat===it.id);
+            const d=document.createElement("div"); d.className="shop-item";
+            d.innerHTML=`<b>${it.name}</b><small>${it.price} Coins</small>`;
+            const b=document.createElement("button");
+            if(equipped){ b.textContent="Equipped"; b.className="owned"; }
+            else if(owned){ b.textContent="Equip"; b.className="owned"; b.onclick=()=>equip(it); }
+            else { b.textContent="Buy"; b.disabled=state.coins<it.price || !state.hatched; b.onclick=()=>buy(it); }
+            d.appendChild(b); grid.appendChild(d);
+        });
+    }
+    async function buy(it){
+        if(!state.hatched||state.coins<it.price)return;
+        state.coins-=it.price; state.owned.push(it.id); await equip(it,false);
+        toast(`Unlocked “${it.name}”`);
+    }
+    async function equip(it,doToast=true){
+        if(it.type==="wear") state.equipped=it.id; else state.habitat=it.id;
+        await save(); render(); if(doToast)toast(`Equipped “${it.name}”`);
+    }
+    function toast(msg){
+        const e=document.getElementById("pet-toast"); if(!e)return;
+        e.textContent=msg; e.classList.add("show");
+        clearTimeout(toastTimer); toastTimer=setTimeout(()=>e.classList.remove("show"),2200);
+    }
+    function greetingText(){
+        const now=new Date();
+        const h=now.getHours(), min=now.getMinutes();
+        const mins=h*60+min;
+        const spunToday=state && state.spinDate===today();
+
+        if(spunToday){
+            const again=[
+                "Back again? Spin for another food pick 😆",
+                "You already got a mission today — want another one?",
+                "Spin again. Your next mission might be the one ✨"
+            ];
+            return again[Math.floor(Math.random()*again.length)];
+        }
+        if(mins>=181 && mins<300) return "Early start! Pick a food pick and make the day interesting ✨";
+        if(mins>=300 && mins<480) return "Up early? One small mission is plenty ✨";
+        if(mins>=480 && mins<600) return "Good morning! Want a food pick for today?";
+        if(mins>=600 && mins<960) return "Need an idea? Spin once and let the wheel decide 💧";
+        if(mins>=960 && mins<1110) return "Evening food-pick time — keep it simple and enjoy it 🍃";
+        if(mins>=1110 && mins<1320) return "Still up for something tonight? Spin and see 🌙";
+        return "Late-night pick? Keep it cozy and safe 🌙";
+    }
+    async function maybeGreet(){
+        if(!state || !state.hatched) return;
+        const t=today();
+        if(state.lastGreetingDate===t) return;
+        state.lastGreetingDate=t;
+        await save();
+        setTimeout(()=>showSpeech(greetingText()),650);
+    }
+    function showSpeech(msg){
+        const e=document.getElementById("pet-speech"); if(!e)return;
+        e.textContent=msg; e.classList.add("show");
+        setTimeout(()=>e.classList.remove("show"),6500);
+    }
+    function openHelp(){ document.getElementById("help-modal").style.display="flex"; }
+    function closeHelp(){ document.getElementById("help-modal").style.display="none"; }
+
+    async function claimEgg(){
+        state.claimed=true; await save();
+        document.getElementById("pet-welcome").style.display="none";
+        render(); toast("🥚 Your mystery egg moved in!");
+    }
+    async function hatch(){
+        if(state.hatched)return;
+        const seed = (crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random()*1e9);
+        const sp=species[seed%species.length];
+        state.hatched=true; state.species=sp.id; state.name=sp.label;
+        state.xp=12; state.coins+=15; state.hatchPending=true;
+        state.mood=100; state.hunger=100;
+        state.installInviteShown=true;
+        await save(); render();
+        const hv=document.getElementById("hatch-visual");
+        if(hv) hv.innerHTML=petSvg(sp,1,null);
+        const hi=document.getElementById("hatch-invite");
+        if(hi) hi.style.display="flex";
+    }
+    async function onSpin(){
+        if(!state)return;
+        if(!state.hatched){
+            state.hatchSpinCount=(state.hatchSpinCount||0)+1;
+            await save(); render();
+            if(state.hatchSpinCount>=2) await hatch();
+            else toast("🥚 The egg moved… spin one more time!");
+            return;
+        }
+        // After hatching, spinning itself does not grant XP/coins.
+        // Meal-confirmation rewards are handled by onMissionDone(), max 3 per local day.
+        state.spinDate=today();
+        await save(); render();
+    }
+    async function onNavigate(){
+        if(!state||!state.hatched)return;
+        const t=today();
+        if(state.navDate===t)return;
+        state.navDate=t; state.xp+=10; state.coins+=8; state.mood=clamp(state.mood+5,0,100);
+        await save(); render(); toast("Mission reward +10 XP · +8 Coins");
+    }
+    async function onMissionDone(){
+        if(!state) return {granted:false, remaining:0};
+        const t=today();
+        if(state.missionRewardDate!==t){
+            state.missionRewardDate=t;
+            state.missionRewardCount=0;
+        }
+        const used=Number(state.missionRewardCount||0);
+        if(used>=3){
+            return {granted:false, remaining:0};
+        }
+        state.missionRewardCount=used+1;
+        state.lastMissionReward=t; // legacy compatibility
+        state.xp+=10; state.coins+=8; state.mood=clamp(state.mood+6,0,100);
+        await save(); render();
+        return {granted:true, remaining:Math.max(0,3-state.missionRewardCount)};
+    }
+
+    async function dailyCare(){
+        if(!state||!state.claimed){ toast("Meet your mystery egg first"); return; }
+        if(!state.hatched){ toast("Spin a little more and your buddy will hatch"); return; }
+        const t=today();
+        if(state.lastDaily===t){ toast("Daily Care already claimed today"); return; }
+        state.lastDaily=t; state.xp+=12; state.coins+=18; state.hunger=clamp(state.hunger+12,0,100); state.mood=clamp(state.mood+8,0,100);
+        await save(); render(); toast("🎁 Daily Care +12 XP · +18 Coins");
+    }
+    async function feed(){
+        if(!state.hatched||state.coins<8)return;
+        state.coins-=8; state.hunger=clamp(state.hunger+32,0,100); state.mood=clamp(state.mood+4,0,100);
+        await save(); render(); toast("Yum! Fullness restored.");
+    }
+    async function pat(){
+        if(!state.hatched)return;
+        const now=Date.now();
+        if(now-(state.lastPat||0)<2*3600e3){ toast("Too many pets at once 😆 Try again later."); return; }
+        state.lastPat=now; state.mood=clamp(state.mood+12,0,100); state.xp+=2;
+        await save(); render(); toast("Mood +12 · +2 XP");
+    }
+    async function rename(){
+        if(!state.hatched)return;
+        const i=document.getElementById("pet-name-input");
+        const v=(i.value||"").trim().slice(0,10);
+        if(!v){toast("Enter a name first");return;}
+        state.name=v; i.value=""; await save(); render(); toast(`Now named “${v}”`);
+    }
+    function open(){
+        state.hatchPending=false; save(); render();
+        document.getElementById("pet-hatch-banner").style.display="none";
+        document.getElementById("pet-modal").style.display="flex";
+    }
+    function close(){ document.getElementById("pet-modal").style.display="none"; }
+    function tab(name){
+        document.querySelectorAll(".pet-tab").forEach(x=>x.classList.toggle("active",x.dataset.petTab===name));
+        document.querySelectorAll(".pet-pane").forEach(x=>x.classList.remove("active"));
+        const p=document.getElementById("pet-pane-"+name); if(p)p.classList.add("active");
+    }
+
+    function dismissHatch(){
+        const e=document.getElementById("hatch-invite"); if(e)e.style.display="none";
+        showSpeech("I’ll be right here. Come back for another food pick 💗");
+    }
+    async function hatchInstall(){
+        dismissHatch();
+        await install();
+    }
+
+    async function install(){
+        // Deliberately do not trigger browser install UI here. The in-app button was
+        // unreliable across browsers; keep only the clear, universal instruction.
+        const copy=document.getElementById("pet-install-copy");
+        if(copy) copy.textContent="Add this page to your Home Screen so your buddy can hang out with you every day 💗";
+        tab("install");
+        open();
+    }
+
+    window.addEventListener("beforeinstallprompt",(e)=>{ e.preventDefault(); deferredInstall=e; });
+    window.addEventListener("appinstalled",()=>toast("Added to Home Screen ✨"));
+
+    if("serviceWorker" in navigator){
+        window.addEventListener("load",async ()=>{
+            try{
+                const reg=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
+                await reg.update();
+                navigator.serviceWorker.addEventListener("controllerchange",()=>{
+                    if(sessionStorage.getItem("smith-sw-reloaded")==="1") return;
+                    sessionStorage.setItem("smith-sw-reloaded","1");
+                    location.reload();
+                });
+            }catch(_){}
+        });
+    }
+
+    window.SmithPet={open,close,tab,claimEgg,onSpin,onNavigate,onMissionDone,dailyCare,feed,pat,rename,install,openHelp,closeHelp,hatchInstall,dismissHatch};
+    document.addEventListener("DOMContentLoaded",()=>{
+        document.getElementById("pet-welcome-egg").innerHTML=eggSvg();
+        load();
+    });
+})();
+</script>
+</body></html>
